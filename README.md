@@ -4,7 +4,7 @@ A modern code snippet manager built with React, TypeScript, and Tailwind CSS.
 
 ## Live Demo
 
-https://snippet-scribe.vercel.app
+https://snippet-scribe.netlify.app
 
 ## Github Repositery
 
