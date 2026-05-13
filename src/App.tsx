@@ -32,7 +32,7 @@ function App() {
     const keyEvent = function (e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        inputRef.current.focus();
+        inputRef.current?.focus();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         setIsFormOpen(false);
@@ -58,7 +58,7 @@ function App() {
     };
 
     window.addEventListener('resize', checkSize);
-    checkSize(); // Starting Check.
+    checkSize();
 
     return () => window.removeEventListener('resize', checkSize);
   }, []);
@@ -69,7 +69,8 @@ function App() {
 
   function handleEditingSnippet(id: string) {
     const findEditingSnippet = data.find((snippet) => snippet.id === id);
-    setEditingSnippet(findEditingSnippet);
+    const found = findEditingSnippet;
+    setEditingSnippet(found ?? null);
   }
 
   function handleSearch(snippets: SnippetData[]) {
@@ -109,7 +110,7 @@ function App() {
           <Sidebar
             isFormOpen={isFormOpen}
             setIsFormOpen={setIsFormOpen}
-            languagesForFilter={languagesForFilter}
+            languagesForFilter={languagesForFilter ?? []}
             setFilterSnippets={setFilterSnippets}
           />
         )}

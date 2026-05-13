@@ -12,7 +12,7 @@ type SnippetProps = {
   setCopiedId: Dispatch<SetStateAction<boolean>>;
   onEditingSnippet: (id: string) => void;
   setData: Dispatch<SetStateAction<SnippetData[]>>;
-  errorSnippetId: string;
+  errorSnippetId: string | null;
   setErrorSnippetId: Dispatch<SetStateAction<string | null>>;
 };
 

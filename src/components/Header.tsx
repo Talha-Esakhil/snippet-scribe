@@ -6,7 +6,7 @@ type HeaderProps = {
   showScreenSidebar: boolean;
   search: string;
   setSearch: Dispatch<SetStateAction<string>>;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
   setIsFormOpen: Dispatch<SetStateAction<boolean>>;
 };
 

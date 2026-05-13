@@ -6,12 +6,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { languageValidator } from '../utils/languageValildator';
 
 interface FormProps {
-  setIsFormOpen: Dispatch<SetStateAction<boolean>>;
+  setIsFormOpen?: Dispatch<SetStateAction<boolean>>;
   setData: Dispatch<SetStateAction<SnippetData[]>>;
-  editingSnippet: SnippetData;
-  setEditingSnippet: Dispatch<SetStateAction<SnippetData>>;
-  setErrorSnippetId: Dispatch<SetStateAction<string>>;
-  formName: string;
+  editingSnippet?: SnippetData | null;
+  setEditingSnippet?: Dispatch<SetStateAction<SnippetData | null>>;
+  setErrorSnippetId?: Dispatch<SetStateAction<string | null>>;
+  formName: 'add' | 'edit';
 }
 
 type FormInputs = {
@@ -48,68 +48,96 @@ function Form({
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >,
   ) {
-    e.preventDefault();
     const { name, value } = e.target;
-    if (formName === 'edit') {
-      setEditingSnippet((prev) => ({ ...prev, [name]: value }));
+
+    if (formName === 'edit' && setEditingSnippet) {
+      setEditingSnippet((prev) => {
+        if (!prev) return null;
+
+        return {
+          ...prev,
+          [name]: value,
+        } as SnippetData;
+      });
     } else {
-      setFormInput((prev) => ({ ...prev, [name]: value }));
+      setFormInput((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     }
   }
 
   function handleAddData(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
     if (formName === 'edit') {
       e.preventDefault();
+      if (!editingSnippet) return;
       setData((prev) =>
         prev.map((snippet: SnippetData) =>
           snippet.id === editingSnippet.id ? editingSnippet : snippet,
         ),
       );
-      setEditingSnippet(null);
+      setEditingSnippet?.(null);
     } else {
-      if (!formInput.snippet) return;
+      if (!formInput.snippet.trim()) return;
       e.preventDefault();
       setData((prev) => [...prev, formInput]);
-      setIsFormOpen(false);
+      setIsFormOpen?.(false);
     }
   }
 
   function handleEditorChange(value: string | undefined) {
-    if (formName === 'edit') {
-      setEditingSnippet((prev) => ({
-        ...prev,
-        snippet: value || '',
-      }));
-    } else
+    const newValue = value || '';
+
+    if (formName === 'edit' && setEditingSnippet) {
+      setEditingSnippet((prev) => {
+        if (!prev) return prev;
+
+        return {
+          ...prev,
+          snippet: newValue,
+        };
+      });
+    } else {
       setFormInput((prev) => ({
         ...prev,
-        snippet: value || '',
+        snippet: newValue,
       }));
+    }
   }
 
   function handleTagAdding(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (
-        (editingSnippet || formInput).tags.includes(
-          tagInput.toLowerCase().trim(),
-        )
-      )
-        return setErrorSnippetId(editingSnippet.id);
-      if (formName === 'edit') {
-        setEditingSnippet((prev: SnippetData) => ({
-          ...prev,
-          tags: [...prev.tags, tagInput.trim()],
-        }));
-      } else {
-        setFormInput((prev) => ({
-          ...prev,
-          tags: [...prev.tags, tagInput.trim()],
-        }));
-      }
+    if (e.key !== 'Enter') return;
 
-      setTagInput('');
+    e.preventDefault();
+
+    const cleanedTag = tagInput.trim().toLowerCase();
+    if (!cleanedTag) return;
+
+    const currentTags =
+      formName === 'edit' ? (editingSnippet?.tags ?? []) : formInput.tags;
+
+    if (currentTags.includes(cleanedTag)) {
+      setErrorSnippetId?.(editingSnippet?.id ?? null);
+      return;
     }
+
+    if (formName === 'edit' && setEditingSnippet) {
+      setEditingSnippet((prev) => {
+        if (!prev) return prev;
+
+        return {
+          ...prev,
+          tags: [...prev.tags, cleanedTag],
+        };
+      });
+    } else {
+      setFormInput((prev) => ({
+        ...prev,
+        tags: [...prev.tags, cleanedTag],
+      }));
+    }
+
+    setTagInput('');
   }
 
   const formTags = formName === 'edit' ? editingSnippet : formInput;
@@ -129,27 +157,35 @@ function Form({
             placeholder="Title..."
             name="title"
             required
-            value={formName === 'edit' ? editingSnippet.title : formInput.title}
+            value={
+              formName === 'edit' ? editingSnippet?.title : formInput.title
+            }
             onChange={handleChange}
             className="border border-white/20 rounded-2xl px-2 py-1"
           />
           <div className="flex">
-            {formTags.tags.map((tag) => (
+            {formTags?.tags.map((tag) => (
               <span className="bg-gray-600 rounded-xl px-1 py-0.5 ">
                 {tag}{' '}
                 <span
                   className="cursor-pointer"
-                  onClick={() =>
-                    formName === 'edit'
-                      ? setEditingSnippet((prev: SnippetData) => ({
+                  onClick={() => {
+                    if (formName === 'edit' && setEditingSnippet) {
+                      setEditingSnippet((prev) => {
+                        if (!prev) return prev;
+
+                        return {
                           ...prev,
                           tags: prev.tags.filter((curTag) => curTag !== tag),
-                        }))
-                      : setFormInput((prev) => ({
-                          ...prev,
-                          tags: prev.tags.filter((curTag) => curTag !== tag),
-                        }))
-                  }
+                        };
+                      });
+                    } else {
+                      setFormInput((prev) => ({
+                        ...prev,
+                        tags: prev.tags.filter((curTag) => curTag !== tag),
+                      }));
+                    }
+                  }}
                 >
                   ✕
                 </span>
@@ -170,7 +206,9 @@ function Form({
             name="language"
             id="language"
             value={
-              formName === 'edit' ? editingSnippet.language : formInput.language
+              formName === 'edit'
+                ? editingSnippet?.language
+                : formInput.language
             }
             onChange={handleChange}
             className="border border-white/20 rounded-2xl px-2 py-1 bg-black "
@@ -180,15 +218,22 @@ function Form({
             <option value="React">React</option>
           </select>
           <Editor
-            height={'200px'}
-            language={languageValidator(formInput.language)}
+            height="200px"
+            language={languageValidator(
+              formName === 'edit'
+                ? (editingSnippet?.language ?? 'JS')
+                : formInput.language,
+            )}
             theme="vs-dark"
             value={
-              formName === 'edit' ? editingSnippet.snippet : formInput.snippet
+              formName === 'edit'
+                ? (editingSnippet?.snippet ?? '')
+                : formInput.snippet
             }
             onChange={handleEditorChange}
             className="border border-white/30 rounded-xl"
-          ></Editor>
+          />
+
           <button
             className="bg-blue-500 rounded-2xl cursor-pointer"
             onClick={handleAddData}
@@ -197,11 +242,15 @@ function Form({
           </button>
           <button
             className="bg-yellow-500 rounded-2xl cursor-pointer"
-            onClick={() =>
-              formName === 'edit'
-                ? setEditingSnippet(null)
-                : setIsFormOpen((prev) => !prev)
-            }
+            onClick={(e) => {
+              e.preventDefault();
+
+              if (formName === 'edit') {
+                setEditingSnippet?.(null);
+              } else {
+                setIsFormOpen?.((prev) => !prev);
+              }
+            }}
           >
             Cancel
           </button>

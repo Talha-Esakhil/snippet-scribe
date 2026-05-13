@@ -21,7 +21,7 @@ function Sidebar({
   ) {
     const target = e.target as HTMLElement;
     const category = target.getAttribute('data-value');
-    setFilterSnippets(category);
+    setFilterSnippets(category ?? '');
   }
 
   return (
