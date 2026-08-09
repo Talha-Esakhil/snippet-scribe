@@ -7,6 +7,7 @@ type HeaderProps = {
   search: string;
   setSearch: Dispatch<SetStateAction<string>>;
   inputRef: React.RefObject<HTMLInputElement | null>;
+  isFormOpen: boolean;
   setIsFormOpen: Dispatch<SetStateAction<boolean>>;
 };
 
@@ -17,6 +18,7 @@ function Header({
   search,
   setSearch,
   inputRef,
+  isFormOpen,
   setIsFormOpen,
 }: HeaderProps) {
   return (
@@ -75,7 +77,7 @@ function Header({
             className="text-white px-5 py-1 rounded-2xl bg-purple-500 whitespace-nowrap w-[30%] md:w-[20%] cursor-pointer"
             onClick={() => setIsFormOpen((prev) => !prev)}
           >
-            + Add
+            {isFormOpen ? '- Close' : '+ Add'}
           </button>
         )}
       </div>

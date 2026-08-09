@@ -199,6 +199,7 @@ function Form({
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
             onKeyDown={handleTagAdding}
+            enterKeyHint="done"
             className="border border-white/20 rounded-2xl px-2 py-1"
           />
           <select

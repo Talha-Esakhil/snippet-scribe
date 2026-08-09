@@ -101,6 +101,7 @@ function App() {
         search={search}
         setSearch={setSearch}
         inputRef={inputRef}
+        isFormOpen={isFormOpen}
         setIsFormOpen={setIsFormOpen}
         setIsOpen={setIsOpen}
         showScreenSidebar={showScreenSidebar}
@@ -138,7 +139,7 @@ function App() {
             </div>
           </div>
         )}
-        {isFormOpen && (
+        {isFormOpen && editingSnippet === null && (
           <Form
             formName={'add'}
             setIsFormOpen={setIsFormOpen}
