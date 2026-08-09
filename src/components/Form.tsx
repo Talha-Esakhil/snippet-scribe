@@ -106,7 +106,7 @@ function Form({
   }
 
   function handleTagAdding(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== 'Enter') return;
+    if (e.key !== 'Enter' && e.key !== 'ArrowRight') return;
 
     e.preventDefault();
 
@@ -151,7 +151,7 @@ function Form({
         transition={{ duration: 0.2 }}
         className="flex justify-center w-full"
       >
-        <form className="flex flex-col gap-3 w-[80%] md:w-[50%] lg:w-[30%] h-[80%]  bg-black rounded-2xl p-[3%] text-white">
+        <form className="mt-[5%] lg:mt-[0%] flex flex-col gap-3 w-[80%] md:w-[50%] lg:w-[30%] h-[60%] lg:h-[80%] bg-black rounded-2xl p-[3%] text-white">
           <input
             type="text"
             placeholder="Title..."

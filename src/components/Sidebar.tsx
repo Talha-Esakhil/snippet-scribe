@@ -32,7 +32,7 @@ function Sidebar({
         </h2>
         <ul>
           <li
-            className="text-xl p-[1%] lg:px-[4%] lg:py-[3%] rounded-sm leading-0.8 font-semibold cursor-pointer hover:bg-gray-600"
+            className="text-xl p-[1%] lg:px-[4%] lg:py-[3%] rounded-sm leading-0.8 font-semibold cursor-pointer hover:bg-gray-600 acitve:bg-gray-600"
             data-value="all"
             onClick={(e) => handleSelectedCategory(e)}
           >
@@ -55,7 +55,7 @@ function Sidebar({
                 {languagesForFilter.length > 0 ? (
                   languagesForFilter.map((language) => (
                     <p
-                      className="px-1 py-2 text-base hover:bg-gray-900 rounded-sm"
+                      className="px-1 py-2 text-base hover:bg-gray-900 active:bg-gray-900rounded-sm"
                       data-value={language.toLowerCase()}
                       onClick={(e) => handleSelectedCategory(e)}
                     >
