@@ -1,30 +1,30 @@
 import { useEffect, useState, useRef } from 'react';
-import { type SnippetData } from './types/snippet';
 import Sidebar from './components/Sidebar';
 import Form from './components/Form';
 import Header from './components/Header';
 import Snippet from './components/Snippet';
 import Empty from './components/Empty';
-import { snippetsFilterer } from './utils/snippetsFilterer';
 import { getLanguages } from './utils/getLanguages';
-import { initialData } from './data/initialData';
+import { useSnipppets } from './hooks/useSnippets';
 
 function App() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [showScreenSidebar, setShowScreenSidebar] = useState<boolean>(false);
-  const [data, setData] = useState<SnippetData[]>(() => {
-    const savedSnippets = localStorage.getItem('snippets');
-    const initialSnippets =
-      savedSnippets !== null ? JSON.parse(savedSnippets) : initialData;
-    return initialSnippets;
-  });
-  const [editingSnippet, setEditingSnippet] = useState<SnippetData | null>(
-    null,
-  );
-  const [filterSnippets, setFilterSnippets] = useState<string>('all');
-  const [search, setSearch] = useState<string>('');
-  const [errorSnippetId, setErrorSnippetId] = useState<string | null>(null);
+  const {
+    data,
+    setData,
+    editingSnippet,
+    setEditingSnippet,
+    filterSnippets,
+    setFilterSnippets,
+    search,
+    setSearch,
+    errorSnippetId,
+    setErrorSnippetId,
+    handleEditingSnippet,
+    searchWithFilter,
+  } = useSnipppets();
   const [copiedId, setCopiedId] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,8 +50,6 @@ function App() {
     [data],
   );
 
-  const filteredSnippets = snippetsFilterer(filterSnippets, data);
-
   useEffect(function () {
     const checkSize = function () {
       setShowScreenSidebar(window.innerWidth >= 1024 ? true : false);
@@ -63,30 +61,6 @@ function App() {
     return () => window.removeEventListener('resize', checkSize);
   }, []);
 
-  function handleDeletion(id: string) {
-    setData((prev) => prev.filter((dataObj) => dataObj.id !== id));
-  }
-
-  function handleEditingSnippet(id: string) {
-    const findEditingSnippet = data.find((snippet) => snippet.id === id);
-    const found = findEditingSnippet;
-    setEditingSnippet(found ?? null);
-  }
-
-  function handleSearch(snippets: SnippetData[]) {
-    const searchedSnippets = snippets.filter(
-      (snippet) =>
-        snippet.title.toLowerCase().includes(search.toLowerCase()) ||
-        snippet.tags.some(
-          (tag) =>
-            tag.toLowerCase().includes(search.toLowerCase()) ||
-            snippet.language.toLowerCase().includes(search.toLowerCase()),
-        ),
-    );
-    return searchedSnippets;
-  }
-
-  const searchWithFilter = handleSearch(filteredSnippets);
   const languagesForFilter = getLanguages(data);
 
   return (
@@ -124,7 +98,6 @@ function App() {
                     setData={setData}
                     snippetData={snippetData}
                     setCopiedId={setCopiedId}
-                    onDelete={handleDeletion}
                     onEditingSnippet={handleEditingSnippet}
                     key={snippetData.id}
                     errorSnippetId={errorSnippetId}
